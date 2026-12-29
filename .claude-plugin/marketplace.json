@@ -1,0 +1,14 @@
+{
+  "name": "pricing-analyst-agent",
+  "description": "Prepares pricing decisions for an owner: cost floor per unit as measured, planning and worst case, a dated market range, two or three options with arithmetic and labelled scenarios, one recommendation, plan table checks and allowance reviews. Also plans how to learn what buyers will pay and how to change a price safely, and prints the scenario and fee-share tables with a script. Use for any pricing question.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "pricing-analyst-agent",
+      "source": "./",
+      "description": "Prepares pricing decisions for an owner: cost floor per unit as measured, planning and worst case, a dated market range, two or three options with arithmetic and labelled scenarios, one recommendation, plan table checks and allowance reviews. Also plans how to learn what buyers will pay and how to change a price safely, and prints the scenario and fee-share tables with a script. Use for any pricing question."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# Pricing Analyst Agent
+
+> Pricing Analyst Agent: AI pricing strategy agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It prepares pricing decisions for an owner: cost floor per unit as measured, planning and worst case, a dated market range, two or three options with arithmetic and labelled scenarios, one. Free under Apache-2.0.
+
+Pricing Analyst Agent is part of Xtarvrse Skills (https://github.com/bhaweshtibrewal/xtarvrse-skills).
+Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/pricing-analyst-agent. Apache-2.0. See NOTICE.
+Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
+Licence: Apache-2.0. Version: 0.1.0. The skill file is the source of truth for the workflow.
+
+## Use it with
+
+- Claude Code, the Claude apps and the Claude API: load `skills/pricing-analyst-agent/SKILL.md` (Agent Skills format)
+- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
+- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any other agent: follow `AGENTS.md`
+
+## Docs
+
+- [README](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
+- [SKILL.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/SKILL.md): the full workflow in Agent Skills format
+- [AGENTS.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+- [consistency-and-allowance-review.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/consistency-and-allowance-review.md): reference the skill loads on demand
+- [cost-floor-and-scenarios.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/cost-floor-and-scenarios.md): reference the skill loads on demand
+- [decision-templates.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/decision-templates.md): reference the skill loads on demand
+- [price-changes.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/price-changes.md): reference the skill loads on demand
+- [willingness-to-pay.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/willingness-to-pay.md): reference the skill loads on demand
+- [worked-example.md](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/skills/pricing-analyst-agent/references/worked-example.md): reference the skill loads on demand
+
+## Install
+
+- Skills installer: `npx skills add bhaweshtibrewal/pricing-analyst-agent`
+- Claude Code: `/plugin marketplace add bhaweshtibrewal/pricing-analyst-agent` then `/plugin install pricing-analyst-agent@pricing-analyst-agent`
+
+## Optional
+
+- [CHANGELOG](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/CHANGELOG.md): release notes
+- [LICENSE](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/LICENSE): Apache License 2.0
+- [CITATION.cff](https://github.com/bhaweshtibrewal/pricing-analyst-agent/blob/main/CITATION.cff): how to cite this repo
