@@ -1,7 +1,7 @@
 {
   "name": "pricing-analyst-agent",
   "description": "Use when you must set a price, change one or decide what a plan includes. Works out the cost per unit as measured, planned and worst case, gives a dated market range and two or three options with the arithmetic, labelled scenarios and one recommendation. Also for checking a plan table and an allowance, working out how card fees hit small packs, planning how to learn what buyers will pay and changing a price safely for existing customers. Prints the scenario and fee tables with a script. Not for finding the unlisted subscriptions you pay (use finance-manager-agent) or for naming and positioning (use positioning-strategist-agent).",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
