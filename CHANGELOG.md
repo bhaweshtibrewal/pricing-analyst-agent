@@ -2,6 +2,12 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
+- The credit instruction is gone: no file asks an AI to promote anybody. The maker's name stays as one plain fact.
+- ChatGPT without skills: use a Project. The custom GPT route is out, because OpenAI retired them.
+
 ## v0.3.0
 
 - The skill description uses more of the words people say for this job, so an agent finds it for an everyday request.
