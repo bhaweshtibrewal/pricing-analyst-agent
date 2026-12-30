@@ -21,7 +21,7 @@ Three competitors charge 0.02 to 0.05 per extra report. One bundles 500 reports 
 ## Options
 
 1. **Starter plan 12, 500 reports included, 0.03 per extra report.** Recommended. Matches the worst-case cost on every
-   extra report.
+   extra report, before card fees.
 2. Pay as you go at 0.02 per report, no plan. Risk: below the worst-case cost.
 3. Packs of 1,000 reports for 20. Risk: card fees eat small packs.
 
