@@ -12,8 +12,13 @@ Input example (all money in one currency):
   "fee": {"percent": 4, "fixed": 0.40},
   "packs": [10, 20, 50, 100]
 }
+A percent is written as 4 for 4%. "packs" may be left out. A wrong number stops the run (exit 2).
+
+It does NOT see: where a number came from or whether it is true, taxes, refunds or chargebacks.
+It assumes one fee per account per month and one currency.
 """
 import json
+import math
 import sys
 
 COSTS = ("measured", "planning", "worst_case")
@@ -24,9 +29,16 @@ class InputError(ValueError):
     pass
 
 
+def read_text(path):
+    """The text of a file saved as UTF-8 (with or without a mark, as Excel does) or as UTF-16 with a mark."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+
+
 def _num(d, key, where):
     v = d.get(key) if isinstance(d, dict) else None
-    if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v < math.inf:
         raise InputError(f"{where}.{key} must be a number of zero or more")
     return float(v)
 
@@ -46,8 +58,27 @@ def validate(cfg):
                     "included_units": _num(p, "included_units", f"plans[{i}]"),
                     "overage_price": _num(p, "overage_price", f"plans[{i}]")})
     fee = {"percent": _num(cfg.get("fee", {}), "percent", "fee"), "fixed": _num(cfg.get("fee", {}), "fixed", "fee")}
-    packs = [float(x) for x in cfg.get("packs", []) if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0]
+    packs = cfg.get("packs")
+    if packs is None:
+        packs = []
+    if not isinstance(packs, list):
+        raise InputError("packs must be a list of prices such as [10, 20]")
+    packs = [_num({"price": x}, "price", f"packs[{i}]") for i, x in enumerate(packs)]
+    if 0 in packs:
+        raise InputError("packs: a price must be above zero")
     return costs, usage, out, fee, packs
+
+
+def warnings(cfg):
+    """Input that can be read but is probably not what was meant."""
+    out = []
+    percent = cfg["fee"]["percent"]
+    if 0 < percent < 0.5:
+        out.append(f"fee.percent is {percent:g}, read as {percent:g}%. Write 4 for 4%.")
+    unknown = sorted(set(cfg) - {"cost_per_unit", "usage_per_account", "plans", "fee", "packs"})
+    if unknown:
+        out.append("not used, check the spelling: " + ", ".join(unknown))
+    return out
 
 
 def revenue(plan, units):
@@ -98,9 +129,11 @@ def main(argv=None) -> int:
         print("usage: price_scenarios.py inputs.json", file=sys.stderr)
         return 2
     try:
-        with open(argv[0], encoding="utf-8") as fh:
-            sys.stdout.write(render(json.load(fh)))
-    except (OSError, json.JSONDecodeError, InputError) as e:
+        cfg = json.loads(read_text(argv[0]))
+        sys.stdout.write(render(cfg))
+        for line in warnings(cfg):
+            print(f"warning: {line}", file=sys.stderr)
+    except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     return 0

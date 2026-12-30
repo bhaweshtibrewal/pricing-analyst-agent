@@ -59,3 +59,43 @@ def test_cli_exit_codes():
     assert ps.main([fh.name]) == 0
     assert ps.main([]) == 2
     assert ps.main(["/nonexistent/x.json"]) == 2
+
+
+# --- hard inputs that used to give a wrong table without a word --------------------------------------------
+def cli(data):
+    import contextlib
+    import io
+    out, err = io.StringIO(), io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        p = pathlib.Path(tmp) / "inputs.json"
+        p.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+        code = ps.main([str(p)])
+    return code, out.getvalue(), err.getvalue()
+
+
+def test_a_pack_that_is_not_a_number_is_refused():
+    for packs in (["10", 20], [True], [0, 10], [-5], "10,20", [float("nan")]):
+        code, out, err = cli(dict(CFG, packs=packs))
+        assert code == 2 and "packs" in err and not out, (packs, err)
+
+
+def test_packs_null_or_left_out_is_no_pack_table():
+    for cfg in (dict(CFG, packs=None), {k: v for k, v in CFG.items() if k != "packs"}):
+        code, out, err = cli(cfg)
+        assert code == 0 and "payment fee share" not in out and not err, err
+
+
+def test_a_fee_written_as_a_fraction_is_warned_about():
+    code, out, err = cli(dict(CFG, fee={"percent": 0.04, "fixed": 0.4}))
+    assert code == 0 and "Write 4 for 4%" in err, err
+    assert not cli(CFG)[2] and not cli(dict(CFG, fee={"percent": 0, "fixed": 0}))[2]
+
+
+def test_a_misspelled_key_is_named_and_a_number_must_be_a_number():
+    cfg = {("pack" if k == "packs" else k): v for k, v in CFG.items()}
+    assert "check the spelling: pack" in cli(cfg)[2]
+    assert cli(dict(CFG, fee={"percent": float("nan"), "fixed": 0}))[0] == 2
+
+
+def test_a_file_with_a_byte_order_mark_is_read():
+    assert cli(json.dumps(CFG).encode("utf-8-sig"))[0] == 0

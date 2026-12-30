@@ -2,6 +2,15 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: a pack price that was not a number ("10" in quotes) was left out of the fee table without a word. It stops the run now with the name of the pack.
+- Fixed: `"packs": null` crashed the script. It means no packs.
+- Fixed: a fee percent of 0.04 (meant as 4%) gave margins that were too high with no warning. It is still read as 0.04%, and a warning now says to write 4 for 4%.
+- Fixed: a key the script does not know, such as `pack`, was ignored. It is named in a warning now.
+- Fixed: a file that starts with a byte order mark was refused.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

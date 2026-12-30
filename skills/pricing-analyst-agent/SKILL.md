@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/pricing-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Pricing Analyst Agent
@@ -202,5 +202,7 @@ paths or secrets.
 - `references/willingness-to-pay.md`: Willingness to pay.
 - `references/worked-example.md`: Worked example: pricing usage above the free plan.
 - `scripts/price_scenarios.py`: see Commands above.
+  It does not see where a number came from or whether it is true, or taxes, refunds and chargebacks.
+  It assumes one fee per account per month and one currency.
 
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/pricing-analyst-agent. Apache-2.0. See NOTICE.
