@@ -1,6 +1,6 @@
 {
   "description": "Pricing Analyst Agent: AI pricing strategy agent, a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It prepares pricing decisions for an owner: cost floor per unit as measured, planning and worst case, a dated market range, two or three options with arithmetic and labelled scenarios. Apache-2.0.",
-  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/pricing-analyst-agent/",
   "topics": [
     "pricing",
     "pricing-strategy",
