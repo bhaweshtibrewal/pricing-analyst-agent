@@ -1,0 +1,6 @@
+{
+  "cost_per_unit": {"measured": 0.004, "planning": 0.010, "worst_case": 0.03},
+  "usage_per_account": {"low": 200, "base": 800, "high": 3000},
+  "plans": [{"name": "Starter", "price": 12, "included_units": 300, "overage_price": 0.06}],
+  "fee": {"percent": 4, "fixed": 0.40}
+}

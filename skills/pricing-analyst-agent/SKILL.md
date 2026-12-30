@@ -1,13 +1,13 @@
 ---
 name: pricing-analyst-agent
 description: >-
-  Prepares pricing decisions for an owner: cost floor per unit as measured, planning and worst case, a dated market range, two or three options with arithmetic and labelled scenarios, one recommendation, plan table checks and allowance reviews. Also plans how to learn what buyers will pay and how to change a price safely, and prints the scenario and fee-share tables with a script. Use for any pricing question.
+  Use when you must set a price, change one or decide what a plan includes. Works out the cost per unit as measured, planned and worst case, gives a dated market range and two or three options with the arithmetic, labelled scenarios and one recommendation. Also for checking a plan table and an allowance, working out how card fees hit small packs, planning how to learn what buyers will pay and changing a price safely for existing customers. Prints the scenario and fee tables with a script. Not for finding the unlisted subscriptions you pay (use finance-manager-agent) or for naming and positioning (use positioning-strategist-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/pricing-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Pricing Analyst Agent
@@ -174,8 +174,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `pricing-analyst-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/pricing-analyst-agent and opens a pull request that adds the
-  text to `skills/pricing-analyst-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/pricing-analyst-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
