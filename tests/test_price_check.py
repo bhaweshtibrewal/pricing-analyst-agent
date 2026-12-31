@@ -308,8 +308,8 @@ def test_never_more_than_40_lines():
     many = "product,price,material,minutes,other,sold a,sold b,colour\n" + "".join(
         f"Thing number {i} with a rather long name,{5 + i},{4 if i % 3 else ''},{'' if i % 7 == 0 else 9},,{i if i % 5 else ''},3,red\n" for i in range(60))
     head = "tax: 0.2\nchannel: a, 15%\nchannel: b, 0.15\ngoal: 5000\nhours: 20\nwage: 15\n"
-    for text in (SHOP, many, head + many, head + "fixed: 4\n" + many):
-        for args in ((), ("--all", "+10", "--lose", "5"), ("--shop", "45"), ("--discount", "90")):
+    for text in (SHOP, many, head + many, head + "fixed: 4\nkeep: 20%\n" + many):
+        for args in ((), ("--all", "+10", "--lose", "5"), ("--shop", "45"), ("--price", "all=12", "--all", "+10"), ("--discount", "90")):
             if "channel" not in text and "sold a" in text:
                 text = "channel: a\nchannel: b\n" + text
             out = run(*args, text=text)
@@ -368,3 +368,83 @@ def test_long_names_stay_apart():
 def test_a_price_tried_on_a_product_without_one():
     out = run("--price", "Repair=40", text="wage: 20\nfixed: 50\ntax: 0\nfee: 10%\ngoal: 200\nproduct: Repair\nmaterial: 5\nother: 0\nminutes: 30\nsold: 10\n")
     assert "? > 40.00" in out and "After the change" in out and "260.00" in out and "goal reached" in out, out  # 10 x 31 - 50
+
+
+def test_keep_a_percent_of_the_price_after_everything():
+    out = run(text=SHOP.replace("wage: 18\n", "wage: 18\nkeep: 10%\n"))
+    # Tall candle: 8.50 left, 6.00 of it is the wage for 20 minutes: 2.50 of 24.00 = 10.4%
+    line = row_of(out, "Tall candle")
+    assert "10.4%" in line and "UNDER" not in line, out
+    # Soap: 1.20 - 3.00 = -1.80 of 6.00 = -30.0%
+    assert "-30.0%" in row_of(out, "Soap"), out
+    out = run(text=SHOP.replace("wage: 18\n", "wage: 18\nkeep: 11%\n"))
+    assert "KEEPS LESS" in row_of(out, "Tall candle") and "UNDER YOUR WAGE" in row_of(out, "Soap"), out
+    assert "Keep price = " in out and out.count("Keep price = ") == 1
+    assert "keep price" not in run() and "Keep price" not in run()
+
+
+def test_keep_price_counted_cent_by_cent_on_200_random_shops():
+    rnd = random.Random(21)
+    for _ in range(200):
+        tax, on_top, percent = rnd.choice([0, 6, 20]), rnd.random() < 0.5, rnd.choice([0, 3, 15])
+        fixed, less, keep = F(rnd.randint(0, 300), 100), rnd.choice([0, 0, 40]), rnd.choice([5, 15, 30])
+        cost, minutes, wage = F(rnd.randint(50, 900), 100), rnd.randint(0, 60), rnd.randint(5, 40)
+        text = (f"wage: {wage}\ntax: {tax}% {'on top' if on_top else 'inside'}\nkeep: 1%\nfixed: 0\nchannel: x, {percent}% + {float(fixed):.2f}"
+                + (f", less {less}%" if less else "") + f"\nproduct: A\nkeep: {keep}%\nprice: 9\nmaterial: {float(cost):.2f}\nother: 0\nminutes: {minutes}\nsold: 3\n")
+        shop = pc.parse([("t", text)])
+        r = shop.rows[0]
+        kept = lambda p: walk(p, percent, fixed, tax, on_top, cost, less) - F(wage) * minutes / 60 - F(p) * (100 - less) / 100 * keep / 100
+        p = F(1, 100)
+        while kept(p) < 0:   # the first price in steps of 1.00, then back in cents
+            p += 1
+        while p > F(1, 100) and kept(p - F(1, 100)) >= 0:
+            p -= F(1, 100)
+        assert pc.keep_price(shop, r) == p, (text, float(p), pc.keep_price(shop, r))
+
+
+def test_keep_per_product_and_in_a_table():
+    text = "wage,0\ntax,0\nfixed,0\nfee,0\nproduct,price,material,minutes,other,sold,keep\nA,10,6,0,0,1,30%\nB,10,6,0,0,1,50\nC,10,6,0,0,1,\n"
+    out = run(text=text, name="w12.csv")
+    assert re.search(r"40\.0% +8\.58", row_of(out, "A")) and "KEEPS" not in row_of(out, "A"), out   # 6 / 0.7
+    assert "12.00" in row_of(out, "B") and "KEEPS LESS" in row_of(out, "B") and "KEEPS" not in row_of(out, "C"), out
+    # a price tried on: 12.00 keeps exactly 50%
+    line = row_of(run("--price", "B=12", text=text, name="w12.csv"), "B")
+    assert "40.0% > 50.0%" in line and "KEEPS LESS > ok" in line, line
+
+
+def test_keep_that_no_price_can_reach_and_keep_with_a_cost_missing():
+    out = run(text=SHOP.replace("wage: 18\n", "wage: 18\nkeep: 80%\n"))
+    assert re.search(r"10\.4% +none +27\.74 +KEEPS LESS", row_of(out, "Tall candle")), out   # 68.3% stays, so 80% cannot
+    out = run(text="tax: 0\nfee: 0\nfixed: 0\nkeep: 20%\nproduct: A\nprice: 10\nmaterial: 4\nother: 0\nminutes: 30\nsold: 1\n")
+    assert "<=60.0%" in row_of(out, "A") and ">=5.00" in row_of(out, "A"), out    # the wage is not given
+    refused(SHOP + "keep: 100%\n", "keep")
+    assert "Write 15% for fifteen percent" in run(text=SHOP.replace("wage: 18\n", "wage: 18\nkeep: 0.15\n"))
+
+
+def test_one_price_for_all_and_for_some():
+    text = "wage: 18\ntax: 0\nfee: 10%\nfixed: 100\ngoal: 200\n" + "".join(
+        f"product: {n}\nprice: {p}\nmaterial: {m}\nother: 0\nminutes: {t}\nsold: {s}\n" for n, p, m, t, s in (("Small", 10, 2, 10, 30), ("Large", 30, 12, 20, 10), ("Card", 3, 1, 0, 50)))
+    out = run("--price", "all=14", text=text)
+    for n, p in (("Small", 10), ("Large", 30), ("Card", 3)):
+        assert f"{p}.00 > 14.00" in row_of(out, n), out
+    out = run("--price", "small; LARGE = 14", text=text)
+    assert "> 14.00" in row_of(out, "Small") and "> 14.00" in row_of(out, "Large") and ">" not in row_of(out, "Card"), out
+    said = " ".join(out[out.index("One price for 2 products"):].split("Does it pay")[0].split())
+    left = lambda p, m: walk(p, 10, 0, 0, False, m)
+    cent = lambda good: next(F(c, 100) for c in range(1, 100000) if good(F(c, 100)))
+    each = cent(lambda p: left(p, 2) >= 3 and left(p, 12) >= 6)
+    mean = cent(lambda p: 30 * (left(p, 2) - 3) + 10 * (left(p, 12) - 6) >= 0)
+    goal = cent(lambda p: 30 * left(p, 2) + 10 * left(p, 12) + 50 * left(3, 1) - 100 >= 200)
+    assert f"from {cents(each)} on each" in said and f"from {cents(mean)} on all together" in said and f"from {cents(goal)}" in said and "Large" in said, (said, each, mean, goal)
+    refused(text, "Lamp", args=("--price", "Small; Lamp=3"))
+
+
+def test_one_price_says_only_what_the_numbers_give():
+    text = "tax: 0\nfee: 0\nfixed: 0\n" + "".join(f"product: {n}\nprice: 10\nmaterial: 4\nother: 0\nminutes: 6\n" for n in ("A", "B"))
+    out = run("--price", "all=9", text=text)
+    assert "One price for 2 products" in out and "together" not in out and "goal from" not in out, out
+    assert "One price" not in run("--price", "A=9", text=text)
+    # a product that is really called "all" keeps its name
+    assert " > " not in row_of(run("--price", "all=9", text=text.replace("product: B", "product: All")), "A")
+    # a name with ; in it is found before it is cut
+    assert "10.00 > 9.00" in row_of(run("--price", "A; big=9", text="product: \"A; big\"\nprice: 10\nmaterial: 1\n".replace("\"", "")), "A; big")

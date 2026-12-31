@@ -94,7 +94,7 @@ Run this before the first task in a project. On every later run, read the files 
 - `python3 S/price_scenarios.py inputs.json` prints the scenario table for each plan (revenue, cost and margin per
   account at measured, planning and worst-case cost for low, base and high usage) and the payment fee-share table.
   Every table is labelled "Scenario". The input format is at the top of the script.
-- `python3 S/price_check.py goods.csv [--price "NAME=49"] [--all +10] [--discount 30] [--shop 45] [--lose 10]` is for goods and hours, not software plans. Make the CSV or "name: value" file from what they have (format: top of the script) and leave out what they do not know.
+- `python3 S/price_check.py goods.csv [--price "NAME=49"] [--price "all=29"] [--all +10] [--discount 30] [--shop 45] [--lose 10]` is for goods and hours, not software plans. Make the CSV or "name: value" file from what they have (format: top of the script, `keep: 15%` when a share of the price is to stay with them) and leave out what they do not know.
 
 ## Workflow
 

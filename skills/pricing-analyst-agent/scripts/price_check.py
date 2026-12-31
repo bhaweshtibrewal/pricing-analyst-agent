@@ -14,6 +14,7 @@ Input: one or more files, a table (CSV) or short lines "name: value". The busine
     goal: 600                                left in a month after the fixed cost, your own pay is in it
     goal after wage: 150                     instead of "goal": left when every hour is paid as well
     hours: 40                                hours you have in a month
+    keep: 15%                                of the price, left for the business when every cost and your hours are paid
 
     product: Tall candle
     price: 24
@@ -21,12 +22,14 @@ Input: one or more files, a table (CSV) or short lines "name: value". The busine
     minutes: 20
     other: 1                                 packaging, post, breakage: all other cost of one piece
     sold: 60                                 pieces a month
+    keep: 30%                                only when it is another percent than for the rest
 
-As a table: product,price,material,minutes,other,sold. With several channels: a column "channel", or "sold market" and
+As a table: product,price,material,minutes,other,sold,keep. With several channels: a column "channel", or "sold market" and
 "sold online". A cost of a whole batch is divided by the pieces you can sell of it before it goes in. If you pay tax to the
 state, write costs and fees without it. Leave out what you do not know: it is named and never guessed.
 
 What if:  --price "Tall candle=26"   --all +10   --discount 30   --shop 45   --lose 10   (percent, may be combined)
+--price "all=29" or --price "Tall candle; Soap=29": one price for all or for some, and from which price that pays.
 --shop: all pieces go to a reseller who keeps that share of the price without tax and there is no channel fee.
 --full prints every row. Without it there are at most 40 lines.
 
@@ -54,6 +57,7 @@ SETTINGS = {
     "hours": ("hours", "hours per month", "hours i have", "hours available"),
     "channel": ("channel",),
     "fee": ("fee", "fees"),
+    "keep": ("keep", "keep %", "keep percent", "keep of the price"),
 }
 FIELDS = {
     "name": ("product", "service", "name", "item", "product or service"),
@@ -63,6 +67,7 @@ FIELDS = {
     "other": ("other", "other cost", "other costs", "other cost per piece"),
     "sold": ("sold", "sold per month", "sales per month"),
     "channel": ("channel",),
+    "keep": ("keep", "keep %", "keep percent", "keep of the price"),
 }
 SETTING_OF = {a: k for k, names in SETTINGS.items() for a in names}
 FIELD_OF = {a: k for k, names in FIELDS.items() for a in names}
@@ -93,6 +98,7 @@ class Row:
     minutes: Fraction = None
     other: Fraction = None
     sold: Fraction = None
+    keep: Fraction = None     # percent of the price that is to be left after everything
 
 
 @dataclass
@@ -104,6 +110,8 @@ class Shop:
     goal: Fraction = None
     goal_after: Fraction = None
     hours: Fraction = None
+    keep: Fraction = None
+    same: tuple = ()          # the products that got one price together, as a what if
     channels: list = field(default_factory=list)
     rows: list = field(default_factory=list)
     unused: list = field(default_factory=list)
@@ -191,6 +199,13 @@ def read_channel(text, where, shop, one=False):
     return Channel(name, share, fixed / (pieces or 1), less or Fraction(0))
 
 
+def read_keep(text, where, shop):
+    n = percent(text, f"{where}, keep")
+    if n is not None and 0 < n < 1:
+        shop.doubts.append(f"{where}: keep {plain(n)} is read as {plain(n)}%. Write 15% for fifteen percent.")
+    return n
+
+
 def put_setting(shop, seen, key, value, where):
     if key == "channel":
         c = read_channel(value, where, shop)
@@ -209,17 +224,21 @@ def put_setting(shop, seen, key, value, where):
         shop.tax = Fraction(0) if norm(bare) in ("none", "no") else percent(bare, f"{where}, tax")
         if shop.tax is not None and 0 < shop.tax < 1:
             shop.doubts.append(f"tax: {plain(shop.tax)} is read as {plain(shop.tax)}%. Write 20 for 20%.")
+    elif key == "keep":
+        shop.keep = read_keep(value, where, shop)
     else:
         setattr(shop, key, number(value, f"{where}, {SAY.get(key, key.replace('_', ' '))}"))
 
 
-def put_field(item, key, value, where):
+def put_field(item, key, value, where, shop):
     """item: the raw product. key is a field, or ("sold", channel)."""
     if key in item:
         raise InputError(f'{where}: {key if isinstance(key, str) else "sold " + key[1]} is given twice for one product. '
                          'Start each product with a line "product: name"')
     if key == "channel":
         item[key] = clean(value, 40)
+    elif key == "keep":
+        item[key] = read_keep(value, where, shop)
     elif key == "minutes":
         item[key] = minutes_of(value, f"{where}, minutes")
     else:
@@ -239,7 +258,7 @@ def parse(texts):
             m = re.match(r'"?([^:=,;\t"]+?)"?\s*[:=]\s*(.*)$', bare)
             key = norm(m.group(1)) if m else ""
             by_channel = re.fullmatch(r"sold (?!per month$)(.+)", key)
-            if key in SETTING_OF and not (item is not None and key == "channel"):
+            if key in SETTING_OF and not (item is not None and FIELD_OF.get(key) in ("channel", "keep")):
                 put_setting(shop, seen, SETTING_OF[key], m.group(2).strip(), where)
                 continue
             if head is None and (key in FIELD_OF or by_channel):
@@ -253,7 +272,7 @@ def parse(texts):
                 if item is None:
                     item = {"name": "your product", "where": where}
                     items.append(item)
-                put_field(item, k, m.group(2), where)
+                put_field(item, k, m.group(2), where, shop)
                 continue
             if head is None:
                 m = re.match(r'"?([^:=,;\t"]+?)"?\s*[,;\t]\s*(.*)$', bare)
@@ -285,7 +304,7 @@ def parse(texts):
                 raise InputError(f"{where}: this row has no product name")
             row = {"name": clean(got.pop("name"), 60), "where": where}
             for k, c in got.items():
-                put_field(row, k, c, where)
+                put_field(row, k, c, where, shop)
             items.append(row)
     if not items:
         raise InputError('no product found. Write "product: name" and "price: 24" below it, or a table with the columns '
@@ -309,6 +328,7 @@ def rows_of(item, shop):
     known = {norm(c.name): c for c in shop.channels}
     split = {k[1]: v for k, v in item.items() if isinstance(k, tuple)}
     base = {k: item.get(k) for k in ("price", "material", "minutes", "other")}
+    base["keep"] = shop.keep if item.get("keep") is None else item["keep"]
     named = item.get("channel") or None
     for name in list(split) + ([norm(named)] if named else []):
         if name not in known:
@@ -359,6 +379,27 @@ def lowest(shop, r):
     return up((costs(r) + pay(shop, r)) / share) if share > 0 else None
 
 
+def asked(r):
+    """What the seller gets for one piece before tax and fee: the price, less the margin of a reseller."""
+    return r.price * (1 - r.channel.less / 100)
+
+
+def kept(shop, r):
+    """Percent of the price that is left after every cost and the hours. At most that when a cost is missing."""
+    return None if not r.price else (left(shop, r) - pay(shop, r)) / asked(r) * 100
+
+
+def keep_price(shop, r):
+    """The lowest price that pays all costs and the hours and leaves the percent to keep."""
+    share = stays(shop, r.channel) - r.keep / 100 * (1 - r.channel.less / 100)
+    return up((costs(r) + pay(shop, r)) / share) if share > 0 else None
+
+
+def no_wage(shop, r):
+    """True when the pay for the minutes is not known."""
+    return r.minutes is None or (shop.wage is None and r.minutes != 0)
+
+
 def month(shop):
     """Sums of a month over the rows whose price and sales are known, and the names of the others."""
     full = [r for r in shop.rows if r.price is not None and r.sold is not None]
@@ -401,17 +442,20 @@ def goal_price(shop, r, k):
 
 def changed(shop, a):
     """The same shop after the change. Prices are rounded to the cent, because a buyer pays cents."""
-    new = {}
+    new, same = {}, ()
+    every = list(dict.fromkeys(r.name for r in shop.rows))
+    known = {norm(n) for n in every}
     for text in a.price or []:
         name, eq, value = text.rpartition("=")
         n = number(value, "--price") if eq else None
         if n is None:
             raise InputError('--price wants "name=49"')
-        hit = {norm(r.name) for r in shop.rows} & {norm(name)}
-        if not hit:
-            names = list(dict.fromkeys(r.name for r in shop.rows))
-            raise InputError(f'--price: there is no product "{clean(name)}". There is: {", ".join(names[:5])}' + (f" and {len(names) - 5} more" if len(names) > 5 else ""))
-        new[norm(name)] = n
+        some = [name] if norm(name) in known else every if norm(name) == "all" else [x for x in name.split(";") if x.strip()] or [name]
+        for x in some:
+            if norm(x) not in known:
+                raise InputError(f'--price: there is no product "{clean(x)}". There is: {", ".join(every[:5])}' + (f" and {len(every) - 5} more" if len(every) > 5 else ""))
+            new[norm(x)] = n
+        same = tuple(dict.fromkeys(norm(x) for x in some)) if len(some) > 1 else same
     factor = (1 + a.all / 100) * (1 - a.discount / 100)
     rows = []
     for r in shop.rows:
@@ -419,7 +463,7 @@ def changed(shop, a):
         p = None if p is None else Fraction(cents(p * factor))
         c = Channel("a reseller", Fraction(0), Fraction(0), a.shop) if a.shop is not None else r.channel
         rows.append(replace(r, price=p, channel=c, sold=None if r.sold is None else r.sold * (1 - a.lose / 100)))
-    return replace(shop, rows=rows)
+    return replace(shop, rows=rows, same=same if all(new[x] == new[same[0]] for x in same) else ())
 
 
 def tenth(x, round_up):
@@ -468,6 +512,33 @@ def bear(shop, new):
     return lines
 
 
+def one_price(shop):
+    """From which one price on the products that share it pay each of them, all together or the goal of the month."""
+    rows = [r for r in shop.rows if norm(r.name) in shop.same]
+    if not rows:
+        return []
+    least = "at least " if any(open_cost(shop, r) or no_wage(shop, r) for r in rows) else ""
+    low = [(lowest(shop, r), r.name) for r in rows]
+    does = "covers the costs" if not shop.wage else "pays your wage"
+    text = f"One price for {len(shop.same)} products, {money(rows[0].price)}: "
+    if any(p is None for p, _ in low):
+        return [text + "no price can pay for each of them, because tax and fee take all of it."]
+    most = max(low, key=lambda x: x[0])
+    text += f"it {does} from {least}{money(most[0])} on each ({clean(most[1])} needs the most)"
+    sold = all(r.sold is not None for r in rows)
+    brings = sum(stays(shop, r.channel) * r.sold for r in rows) if sold else 0
+    if brings > 0:
+        text += f" and from {least}{money(up(sum((costs(r) + pay(shop, r)) * r.sold for r in rows) / brings))} on all together at the sales given"
+    rest = [r for r in shop.rows if r not in rows]
+    goal = shop.goal if shop.goal_after is None else shop.goal_after
+    if brings > 0 and goal is not None and all(None not in (r.price, r.sold) for r in rest) and (shop.goal_after is None or shop.wage is not None):
+        need = goal + (shop.fixed or 0) + sum(costs(r) * r.sold for r in rows) - sum(left(shop, r) * r.sold for r in rest)
+        need += sum(pay(shop, r) * r.sold for r in shop.rows) if shop.goal_after is not None else 0
+        open_goal = shop.fixed is None or any(open_cost(shop, r) for r in shop.rows)
+        text += f". It reaches the goal from {'at least ' if open_goal else ''}{money(up(max(need, Fraction(0)) / brings))}" + (", the other prices as they are" if rest else "")
+    return [text + "."]
+
+
 # ---------- printing ----------
 
 def cents(x):
@@ -508,8 +579,14 @@ def cell(shop, r):
     rate = l / r.minutes * 60 if l is not None and r.minutes else None
     low = lowest(shop, r)
     word = "" if l is None else "LOSS" if l < 0 else "UNDER YOUR WAGE" if None not in (rate, shop.wage) and rate < shop.wage else ""
-    return [money(r.price), sign(most, money(l)), sign(most, money(rate)) if r.minutes != 0 else "-",
-            sign(most or r.minutes is None or shop.wage is None, "none" if low is None else money(low), ">=")], word
+    share, goal = kept(shop, r), None if r.keep is None else keep_price(shop, r)
+    word = word or ("KEEPS LESS" if None not in (share, r.keep) and share < r.keep else "")
+    unsure = most or no_wage(shop, r)
+    cells = [money(r.price), sign(most, money(l)), sign(most, money(rate)) if r.minutes != 0 else "-",
+             sign(most or r.minutes is None or shop.wage is None, "none" if low is None else money(low), ">=")]
+    if any(x.keep is not None for x in shop.rows):
+        cells += ["-", "-"] if r.keep is None else ["?" if share is None else sign(unsure, tenth(share / 100, False) + "%"), "none" if goal is None else sign(unsure, money(goal), ">=")]
+    return cells, word
 
 
 def table(shop, new, room, name_width=36):
@@ -517,7 +594,7 @@ def table(shop, new, room, name_width=36):
     many = len(shop.channels) > 1
     k = goal_factor(shop)
     k = None if k is not None and k <= 1 and shop.rows == scaled(shop)[0] else k  # reached: a lower price is no advice
-    heads = ["price", "left", "per hour", "lowest price"] + (["goal price"] if new is None and k is not None else [])
+    heads = ["price", "left", "per hour", "lowest price"] + (["kept", "keep price"] if any(r.keep is not None for r in shop.rows) else []) + (["goal price"] if new is None and k is not None else [])
     lines, rank = [], []
     for i, r in enumerate(shop.rows):
         cells, word = cell(shop, r)
@@ -526,7 +603,7 @@ def table(shop, new, room, name_width=36):
             cells.append("none" if g is None else sign(month(shop)["most"] or shop.fixed is None or open_cost(shop, r), money(g), ">="))
         if new is not None:
             after, word2 = cell(new, new.rows[i])
-            cells = [a if a == b else f"{a} > {b}" for a, b in zip(cells, after)]
+            cells = [a if a == b else f"{a} > {b[2:] if a[:2] == b[:2] and a[:2] in ('<=', '>=') else b}" for a, b in zip(cells, after)]  # one mark for both
             word = word2 if word == word2 else f"{word or 'ok'} > {word2 or 'ok'}"
         lines.append([clean(r.name, name_width)] + ([clean(r.channel.name, 14)] if many else []) + cells + [word])
         l = left(shop, r)
@@ -537,8 +614,9 @@ def table(shop, new, room, name_width=36):
     show = lambda x: "  ".join(c.ljust(w) if n < texts or n == len(top) - 1 else c.rjust(w) for n, (c, w) in enumerate(zip(x, wide))).rstrip()
     keep = sorted(rank)[:room - 2] if room and len(lines) > room - 1 else rank
     out = [show(top)] + [show(lines[i]) for i in sorted(x[3] for x in keep)]
-    if name_width > 24 and max(map(len, out)) > WIDTH:
-        return table(shop, new, room, 24)
+    longest = max(map(len, out))
+    if name_width > 24 and longest > WIDTH or name_width == 24 and longest > WIDTH + 10:
+        return table(shop, new, room, 24 if name_width > 24 else 16)
     gone = [x for x in rank if x not in keep]
     if gone:
         bad = sum(x[0] < 2 for x in gone)
@@ -629,7 +707,7 @@ def tidy(shop, r):
         not r.minutes or near(near(l) / r.minutes * 60) == near(l / r.minutes * 60))
 
 
-def formulas(shop):
+def formulas(shop, brief=False):
     out = ["Left = price without tax - fee - material - other cost. Your hours and the fixed cost are not taken off yet."]
     whole = [r for r in shop.rows if not open_cost(shop, r)]
     can = [r for r in whole if r.price is not None]
@@ -653,10 +731,17 @@ def formulas(shop):
     if r is not None and lowest(shop, r) is not None and r.minutes is not None and shop.wage is not None:
         out.append(f"By hand, {clean(r.name)}: ({exact(r.material)} + {exact(r.other)} + {exact(r.channel.fixed)} + {money(pay(shop, r))}) / {float(stays(shop, r.channel)):.4f} = "
                    f"{money(lowest(shop, r))}. It pays your wage and nothing towards the fixed cost.")
+    if any(x.keep for x in shop.rows):
+        say = "Kept = (left - wage for the minutes) / price. Keep price = the sum above / (the share that stays - the share to keep), rounded up."
+        x = next((x for x in [r] + whole if x is not None and x.keep and not open_cost(shop, x) and not no_wage(shop, x) and keep_price(shop, x) is not None), None)
+        if x is not None and not brief:
+            say += (f" By hand, {clean(x.name)}: {money(costs(x) + pay(shop, x))} / ({float(stays(shop, x.channel)):.4f} - {float(x.keep / 100 * (1 - x.channel.less / 100)):.4f})"
+                    f" = {money(keep_price(shop, x))}.")
+        out.append(say)
     return out
 
 
-def render(shop, new=None, full=False):
+def render(shop, new=None, full=False, brief=False):
     if shop.tax is None:
         tax = "tax not given"
     else:
@@ -670,19 +755,24 @@ def render(shop, new=None, full=False):
     if new is not None:
         if goal_lines(new) != goal_lines(shop):
             below += ["After the change. " + g for g in goal_lines(new)]
-        below += bear(shop, new)
+        below += [w for t in one_price(new) for w in textwrap.wrap(t, WIDTH)] + bear(shop, new)
         if any(r.channel.less and r.channel.name == "a reseller" for r in new.rows):
             below.append("Reseller: all pieces are counted as sold that way, at the price without tax less the margin, with no channel fee.")
     if any(open_cost(shop, r) for r in shop.rows) or shop.fixed is None or shop.wage is None or any(r.minutes is None for r in shop.rows):
         below.append("<= means at most and >= at least, because a cost is missing.")
-    below += [""] + [w for f in formulas(new if new and all(r.price is None for r in shop.rows) else shop) for w in textwrap.wrap(f, WIDTH)] + [""]
+    below += [""] + [w for f in formulas(new if new and all(r.price is None for r in shop.rows) else shop, brief) for w in textwrap.wrap(f, WIDTH)] + [""]
     gaps = missing(shop)
     below += textwrap.wrap("Not given, so not guessed: " + "; ".join(gaps) + ".", WIDTH) if gaps else ["Nothing is missing in the input."]
     if shop.unused:
         below += textwrap.wrap("Not used: " + "; ".join(shop.unused[:3]) + (f" and {len(shop.unused) - 3} more" if len(shop.unused) > 3 else "") + ".", WIDTH)
     below += ["Check: " + d for d in shop.doubts[:3]]
     below.append("This is arithmetic from your numbers. It cannot know what buyers will pay, what others charge or whether a number is true.")
-    rows = table(shop, new, None if full else MAX_LINES - len(head) - 1 - len(below))
+    if brief:
+        below = [x for x in below if x]
+    room = MAX_LINES - len(head) - 1 - len(below)
+    if room < 6 and len(shop.rows) >= room and not (full or brief):
+        return render(shop, new, full, True)
+    rows = table(shop, new, None if full else room)
     return "\n".join(head + [""] + rows + below) + "\n"
 
 

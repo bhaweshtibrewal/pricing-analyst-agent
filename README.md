@@ -364,6 +364,11 @@ This is arithmetic from your numbers. It cannot know what buyers will pay, what 
 
 It also takes `--price "Tall candle=26"`, `--all +10`, `--shop 45` (a reseller's margin) and `--lose 10` (customers who leave).
 
+- **Keep a share.** The line `keep: 15%`, or a column `keep`, asks for 15% of the price to be left when every cost and your hours are
+  paid. The table then shows what each price keeps today and the price that keeps enough.
+- **One price for several.** `--price "Tall candle; Tin candle=15"` or `--price "all=15"` tries one price on them and says from which
+  price that pays on each, on all together and for the goal.
+
 ## What the scripts do not see
 
 `price_scenarios.py`: It does not see where a number came from or whether it is true, or taxes, refunds and chargebacks.

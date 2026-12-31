@@ -2,6 +2,13 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New in `price_check.py`: `keep: 15%` for the whole business or per product. It shows how much of each price is left after every cost
+  and your hours. It also gives the lowest price that leaves that share.
+- New in `price_check.py`: one price for several products, `--price "all=29"` or `--price "Mug; Bowl=29"`. It says from which price
+  that pays your wage on each, on all together and from which it reaches the goal.
+
 ## v0.5.0
 
 - New: `scripts/price_check.py` for people who sell goods and hours: cakes, candles, repairs, workshops, a small shop. It reads a CSV or a short "name: value" file and prints what is left of each price after tax, fee, material and other cost, what that pays per hour, the lowest price that pays the wage and the price that reaches the goal of a month.
