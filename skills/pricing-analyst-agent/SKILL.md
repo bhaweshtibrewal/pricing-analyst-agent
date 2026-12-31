@@ -25,6 +25,7 @@ a price yourself and you never publish one.
 - "We ran usage metering with usage tracked but not charged for two weeks. Should the allowances change?"
 - "What share of a small prepaid pack goes to card fees?"
 - "Compare our pricing unit with five competitors."
+- "What should I charge for my cakes, candles, repairs or workshops? What is left of it, and for an hour of my work?"
 
 ## Self-setup
 
@@ -88,11 +89,12 @@ Run this before the first task in a project. On every later run, read the files 
 
 ## Commands
 
-`S` below is this skill's `scripts/` folder. The script uses only the Python standard library and only reads.
+`S` below is this skill's `scripts/` folder. The scripts use only the Python standard library and only read.
 
 - `python3 S/price_scenarios.py inputs.json` prints the scenario table for each plan (revenue, cost and margin per
   account at measured, planning and worst-case cost for low, base and high usage) and the payment fee-share table.
   Every table is labelled "Scenario". The input format is at the top of the script.
+- `python3 S/price_check.py goods.csv [--price "NAME=49"] [--all +10] [--discount 30] [--shop 45] [--lose 10]` is for goods and hours, not software plans. Make the CSV or "name: value" file from what they have (format: top of the script) and leave out what they do not know.
 
 ## Workflow
 

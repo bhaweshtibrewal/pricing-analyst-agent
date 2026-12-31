@@ -1,0 +1,14 @@
+# One cake for a party. The baker does not know yet what to charge.
+wage: 22
+fixed cost: 260
+tax: 0
+fee: 2% + 0.30
+goal: 1100
+hours: 70
+
+product: Party cake
+price:
+material: 21.50
+minutes: 210
+other: 4
+sold: 12

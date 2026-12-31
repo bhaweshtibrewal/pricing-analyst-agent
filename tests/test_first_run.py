@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills" / "pricing-analyst-agent" / "scripts"
 CASES = {
     "price_scenarios.py": lambda tmp: [_write(tmp, 'inputs.json', '{"cost_per_unit": {"measured": 0.002, "planning": 0.005, "worst_case": 0.02}, "usage_per_account": {"low": 200, "base": 800, "high": 3000}, "plans": [{"name": "Starter", "price": 19, "included_units": 500, "overage_price": 0.015}], "fee": {"percent": 4, "fixed": 0.40}, "packs": [10, 20]}')],
+    "price_check.py": lambda tmp: [_write(tmp, 'goods.csv', 'product,price,material\nMug,20,5\n')],
 }
 
 

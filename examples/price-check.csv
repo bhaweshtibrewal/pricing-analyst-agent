@@ -1,0 +1,12 @@
+wage,18
+fixed cost,140
+tax,20% inside
+channel,market,12% + 0.50
+channel,own table,1.5%
+goal,1800
+hours,60
+product,price,material,minutes,other,sold market,sold own table
+Tall candle,24,5.20,20,1.10,45,30
+Tin candle,9.50,2.90,12,0.80,60,25
+Candle workshop seat,48,7.50,35,2,0,16
+Jar repair,14,1.20,30,0.40,0,6

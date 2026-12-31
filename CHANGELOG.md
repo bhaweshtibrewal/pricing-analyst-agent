@@ -2,6 +2,13 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: `scripts/price_check.py` for people who sell goods and hours: cakes, candles, repairs, workshops, a small shop. It reads a CSV or a short "name: value" file and prints what is left of each price after tax, fee, material and other cost, what that pays per hour, the lowest price that pays the wage and the price that reaches the goal of a month.
+- New: it tries a change before you make it: one new price, a percent on all, a discount, a reseller's margin, customers who leave. Old and new stand side by side, with the sales you may lose or need until the change pays.
+- What is not given is named and never guessed. A number that can be read two ways, such as 7.300, stops the run with one sentence.
+- New: two example files in `examples/` and a run in the README.
+
 ## v0.4.1
 
 - Fixed: a pack price that was not a number ("10" in quotes) was left out of the fee table without a word. It stops the run now with the name of the pack.

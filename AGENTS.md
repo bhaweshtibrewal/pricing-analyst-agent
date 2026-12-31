@@ -22,6 +22,7 @@ publishes a price and never edits billing code or payment settings.
 - `skills/pricing-analyst-agent/references/willingness-to-pay.md`: Willingness to pay.
 - `skills/pricing-analyst-agent/references/worked-example.md`: Worked example: pricing usage above the free plan.
 - `skills/pricing-analyst-agent/scripts/price_scenarios.py`: script, see SKILL.md Commands.
+- `skills/pricing-analyst-agent/scripts/price_check.py`: script for goods and hours, see SKILL.md Commands.
 
 ## Workflow
 
@@ -35,7 +36,9 @@ publishes a price and never edits billing code or payment settings.
 8. Hand the decision up; record the owner's answer and follow-on changes.
 9. Run plan consistency checks and allowance reviews (`references/consistency-and-allowance-review.md`).
 10. Print scenario and fee-share tables with `python3 skills/pricing-analyst-agent/scripts/price_scenarios.py inputs.json`.
-11. Willingness to pay with `references/willingness-to-pay.md`. Price changes with `references/price-changes.md`.
+11. For goods and hours (cakes, candles, repairs, workshops) print what is left of each price, the pay per hour and the lowest
+    price with `python3 skills/pricing-analyst-agent/scripts/price_check.py goods.csv`.
+12. Willingness to pay with `references/willingness-to-pay.md`. Price changes with `references/price-changes.md`.
 
 ## Self-setup
 
