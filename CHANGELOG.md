@@ -2,12 +2,13 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.6.0
 
 - New in `price_check.py`: `keep: 15%` for the whole business or per product. It shows how much of each price is left after every cost
   and your hours. It also gives the lowest price that leaves that share.
 - New in `price_check.py`: one price for several products, `--price "all=29"` or `--price "Mug; Bowl=29"`. It says from which price
   that pays your wage on each, on all together and from which it reaches the goal.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.5.0
 
