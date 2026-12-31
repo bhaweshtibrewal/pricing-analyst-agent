@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/pricing-analyst-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.7.0"
-date-released: 2026-12-31
+version: "0.7.1"
+date-released: 2027-01-01
 keywords:
   - "AI pricing strategy agent"
   - "SaaS pricing"

@@ -2,6 +2,11 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## v0.7.1
+
+- The page has a new title: "Pricing Analyst: set prices you can defend and afford". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+
 ## v0.7.0
 
 - Changed: goods, hours and services come first. The agent runs `price_check.py` before it names a price. Before, it often did the sum by itself.
