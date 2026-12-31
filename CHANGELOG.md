@@ -2,12 +2,14 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.5.0
 
 - New: `scripts/price_check.py` for people who sell goods and hours: cakes, candles, repairs, workshops, a small shop. It reads a CSV or a short "name: value" file and prints what is left of each price after tax, fee, material and other cost, what that pays per hour, the lowest price that pays the wage and the price that reaches the goal of a month.
 - New: it tries a change before you make it: one new price, a percent on all, a discount, a reseller's margin, customers who leave. Old and new stand side by side, with the sales you may lose or need until the change pays.
 - What is not given is named and never guessed. A number that can be read two ways, such as 7.300, stops the run with one sentence.
 - New: two example files in `examples/` and a run in the README.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.4.1
 

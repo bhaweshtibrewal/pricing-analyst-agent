@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/pricing-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/pricing-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -88,48 +88,6 @@ python3 ../skills/pricing-analyst-agent/scripts/price_scenarios.py inputs-fixed.
 ```
 
 </details>
-
-## What is left of a price
-
-`price_check.py` is for people who sell goods and hours: cakes, candles, repairs, workshops, a small shop. Give it a table or a
-few "name: value" lines. The shop below is invented. `--discount 20` shows the same shop with 20% off everything.
-
-```console
-$ python3 ../skills/pricing-analyst-agent/scripts/price_check.py price-check.csv --discount 20
-Price check: 4 products, tax 20% inside the price, wage 18 an hour.
-market takes 12% + 0.50 per piece; own table takes 1.5% + 0.00 per piece.
-
-product               sold at            price           left       per hour  lowest price
-Tall candle           market     24.00 > 19.20   10.32 > 6.90  30.96 > 20.69         17.95
-Tall candle           own table  24.00 > 19.20   13.34 > 9.41  40.02 > 28.24         15.04
-Tin candle            market       9.50 > 7.60    2.58 > 1.22   12.88 > 6.11         10.94  UNDER YOUR WAGE
-Tin candle            own table    9.50 > 7.60    4.07 > 2.52  20.37 > 12.60          8.93  ok > UNDER YOUR WAGE
-Candle workshop seat  market     48.00 > 38.40  24.24 > 17.39  41.55 > 29.81         28.74
-Candle workshop seat  own table  48.00 > 38.40  29.78 > 21.92  51.05 > 37.58         24.44
-Jar repair            market     14.00 > 11.20    7.89 > 5.89  15.77 > 11.78         15.57  UNDER YOUR WAGE
-Jar repair            own table  14.00 > 11.20    9.86 > 7.57  19.71 > 15.13         12.96  ok > UNDER YOUR WAGE
-
-A month                                      today           after
-Left from all sales                       1,656.67        1,125.12   182 pieces
-Left after the fixed cost                 1,516.67          985.12   goal 1,800.00: 283.33 short, then 814.88 short
-With each hour paid at 18                   538.67            7.12
-Hours of work                                 54.3            54.3   you have 60: it fits
-So an hour brings in the end                 27.91           18.13
-Goal: at the same sales it takes +10.7% on all prices (or the goal price of each, rounded up).
-After the change. Goal: at the same sales it takes +38.4% on all prices (or the goal price of each, rounded up).
-Does it pay? In money left: you need 47.3% more sales to have what you have today (182 -> 268 a month, 80.0 hours).
-With each hour paid at 18: you need 361.4% more sales to have what you have today (182 -> 840 a month, 250.6 hours).
-
-Left = price without tax - fee - material - other cost. Your hours and the fixed cost are not taken off yet.
-By hand, Tall candle: 24.00 / 1.2 = 20.00, fee 12% of 24.00 + 0.50 = 3.38, 20.00 - 3.38 - 5.20 - 1.10 = 10.32. 10.32 / 20 x 60 = 30.96 an hour.
-Lowest price = (material + other cost + fixed fee + wage for the minutes) / the share of the price that stays, rounded up.
-By hand, Tall candle: (5.20 + 1.10 + 0.50 + 6.00) / 0.7133 = 17.95. It pays your wage and nothing towards the fixed cost.
-
-Nothing is missing in the input.
-This is arithmetic from your numbers. It cannot know what buyers will pay, what others charge or whether a number is true.
-```
-
-It also takes `--price "Tall candle=26"`, `--all +10`, `--shop 45` (a reseller's margin) and `--lose 10` (customers who leave).
 
 ## Quick install
 
@@ -363,6 +321,48 @@ allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
 
 <details>
 <summary><b>More</b></summary>
+
+## What is left of a price
+
+`price_check.py` is for people who sell goods and hours: cakes, candles, repairs, workshops, a small shop. Give it a table or a
+few "name: value" lines. The shop below is invented. `--discount 20` shows the same shop with 20% off everything.
+
+```console
+$ python3 ../skills/pricing-analyst-agent/scripts/price_check.py price-check.csv --discount 20
+Price check: 4 products, tax 20% inside the price, wage 18 an hour.
+market takes 12% + 0.50 per piece; own table takes 1.5% + 0.00 per piece.
+
+product               sold at            price           left       per hour  lowest price
+Tall candle           market     24.00 > 19.20   10.32 > 6.90  30.96 > 20.69         17.95
+Tall candle           own table  24.00 > 19.20   13.34 > 9.41  40.02 > 28.24         15.04
+Tin candle            market       9.50 > 7.60    2.58 > 1.22   12.88 > 6.11         10.94  UNDER YOUR WAGE
+Tin candle            own table    9.50 > 7.60    4.07 > 2.52  20.37 > 12.60          8.93  ok > UNDER YOUR WAGE
+Candle workshop seat  market     48.00 > 38.40  24.24 > 17.39  41.55 > 29.81         28.74
+Candle workshop seat  own table  48.00 > 38.40  29.78 > 21.92  51.05 > 37.58         24.44
+Jar repair            market     14.00 > 11.20    7.89 > 5.89  15.77 > 11.78         15.57  UNDER YOUR WAGE
+Jar repair            own table  14.00 > 11.20    9.86 > 7.57  19.71 > 15.13         12.96  ok > UNDER YOUR WAGE
+
+A month                                      today           after
+Left from all sales                       1,656.67        1,125.12   182 pieces
+Left after the fixed cost                 1,516.67          985.12   goal 1,800.00: 283.33 short, then 814.88 short
+With each hour paid at 18                   538.67            7.12
+Hours of work                                 54.3            54.3   you have 60: it fits
+So an hour brings in the end                 27.91           18.13
+Goal: at the same sales it takes +10.7% on all prices (or the goal price of each, rounded up).
+After the change. Goal: at the same sales it takes +38.4% on all prices (or the goal price of each, rounded up).
+Does it pay? In money left: you need 47.3% more sales to have what you have today (182 -> 268 a month, 80.0 hours).
+With each hour paid at 18: you need 361.4% more sales to have what you have today (182 -> 840 a month, 250.6 hours).
+
+Left = price without tax - fee - material - other cost. Your hours and the fixed cost are not taken off yet.
+By hand, Tall candle: 24.00 / 1.2 = 20.00, fee 12% of 24.00 + 0.50 = 3.38, 20.00 - 3.38 - 5.20 - 1.10 = 10.32. 10.32 / 20 x 60 = 30.96 an hour.
+Lowest price = (material + other cost + fixed fee + wage for the minutes) / the share of the price that stays, rounded up.
+By hand, Tall candle: (5.20 + 1.10 + 0.50 + 6.00) / 0.7133 = 17.95. It pays your wage and nothing towards the fixed cost.
+
+Nothing is missing in the input.
+This is arithmetic from your numbers. It cannot know what buyers will pay, what others charge or whether a number is true.
+```
+
+It also takes `--price "Tall candle=26"`, `--all +10`, `--shop 45` (a reseller's margin) and `--lose 10` (customers who leave).
 
 ## What the scripts do not see
 
