@@ -2,10 +2,11 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.7.0
 
 - Changed: goods, hours and services come first. The agent runs `price_check.py` before it names a price. Before, it often did the sum by itself.
 - Changed: when your price or plan holds, the first line says yes, with one number to watch and no list of warnings.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.6.0
 
