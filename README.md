@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Pricing Analyst Agent: Pricing options with a cost floor, scenarios and one pick. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Pricing Analyst Agent: See which plan loses money for your heaviest users before you publish its price. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Pricing Analyst Agent: AI pricing strategy agent
@@ -88,11 +88,6 @@ python3 ../skills/pricing-analyst-agent/scripts/price_scenarios.py inputs-fixed.
 ```
 
 </details>
-
-## What the script does not see
-
-`price_scenarios.py`: It does not see where a number came from or whether it is true, or taxes, refunds and chargebacks.
-It assumes one fee per account per month and one currency.
 
 ## Quick install
 
@@ -321,6 +316,16 @@ pip install skills-ref && agentskills validate skills/pricing-analyst-agent   # 
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the script does not see
+
+`price_scenarios.py`: It does not see where a number came from or whether it is true, or taxes, refunds and chargebacks.
+It assumes one fee per account per month and one currency.
 
 </details>
 
