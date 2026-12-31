@@ -2,6 +2,11 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Changed: goods, hours and services come first. The agent runs `price_check.py` before it names a price. Before, it often did the sum by itself.
+- Changed: when your price or plan holds, the first line says yes, with one number to watch and no list of warnings.
+
 ## v0.6.0
 
 - New in `price_check.py`: `keep: 15%` for the whole business or per product. It shows how much of each price is left after every cost
