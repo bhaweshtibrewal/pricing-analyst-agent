@@ -448,3 +448,32 @@ def test_one_price_says_only_what_the_numbers_give():
     assert " > " not in row_of(run("--price", "all=9", text=text.replace("product: B", "product: All")), "A")
     # a name with ; in it is found before it is cut
     assert "10.00 > 9.00" in row_of(run("--price", "A; big=9", text="product: \"A; big\"\nprice: 10\nmaterial: 1\n".replace("\"", "")), "A; big")
+
+
+def test_hours_with_more_words_are_hours_and_days_are_refused():
+    assert pc.minutes_of("1.5 hours each", "m") == 90 and pc.minutes_of("2 hrs per cake", "m") == 120 and pc.minutes_of("20 min each", "m") == 20
+    refused(SHOP.replace("minutes: 20", "minutes: 2 days"), "2 days", "minutes")
+
+
+def test_a_number_for_another_time_is_refused():
+    for old, new in (("fixed cost: 100", "fixed cost: 1200 a year"), ("hours: 40", "hours: 10 a week"), ("goal: 600", "goal: 7200 yearly"), ("sold: 60", "sold: 15 per week"), ("sold: 60", "sold: 15 per wk"), ("fixed cost: 100", "fixed cost: 1200 p.a.")):
+        refused(SHOP.replace(old, new), new.split(": ")[1], "one month")
+    refused(SHOP.replace("wage: 18", "wage: 3000 a month"), "3000 a month", "one hour")
+    assert run(text=SHOP.replace("hours: 40", "hours: 40 a month").replace("wage: 18", "wage: 18 an hour").replace("sold: 60", "sold: 60 p.m.")) == run()
+
+
+def test_cents_are_not_read_as_whole_money():
+    for cents_ in ("30 cents", "30c", "30p", "30 ¢"):
+        refused(SHOP.replace("15% + 0.40", "2.9% + " + cents_), "0.30")
+    refused(SHOP.replace("other: 1\n", "other: 50 cents\n"), "0.50")
+
+
+def test_hours_in_other_languages_are_hours():
+    import importlib.util
+    import pathlib
+    f = next(pathlib.Path(__file__).resolve().parents[1].glob("skills/*/scripts/price_check.py"))
+    spec = importlib.util.spec_from_file_location("price_check_hours", f)
+    pc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pc)
+    for text, want in (("2 Stunden", 120), ("1,5 Std.", 90), ("2 heures", 120), ("3 horas", 180), ("2 uur", 120), ("2 ore", 120), ("45 Minuten", 45)):
+        assert pc.minutes_of(text, "x") == want, text

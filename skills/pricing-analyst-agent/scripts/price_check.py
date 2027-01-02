@@ -74,6 +74,7 @@ FIELD_OF = {a: k for k, names in FIELDS.items() for a in names}
 SAY = {"material": "material", "minutes": "minutes", "other": "other cost", "sold": "sold per month", "price": "price",
        "wage": "hourly wage", "fixed": "fixed cost per month", "goal": "goal per month", "hours": "hours you have"}
 UNKNOWN = {"", "?", "-", "n/a", "na", "unknown", "not known"}
+OTHER_TIME = r"\b(?:daily|days?|weekly|weeks?|quarterly|quarters?|yearly|years?|annual|annually|yr|wk)\b|\bp\.a\b"
 PLAIN = r"\d+(?:[.,]\d+)*|\d{1,3}(?:[ \u00a0\u202f']\d{3})+(?:[.,]\d+)?"
 
 
@@ -128,6 +129,8 @@ def number(text, where):
     m = re.fullmatch(rf"[^\d%+()\-]*({PLAIN})\s*([^\d%+()\-]*)", t)
     if not m or m.group(2).strip().lower() in ("k", "m", "million", "thousand"):
         raise InputError(f'{where}: "{clean(t, 40)}" is not a plain number of zero or more')
+    if re.match(r"(?:¢|c|cts?|cents?|p|pence)(?!\.?\w)", m.group(2).strip(), re.I):
+        raise InputError(f'{where}: "{clean(t, 40)}" is not in whole money. Write 0.30 for 30 cents and 0.50 for 50')
     n = re.sub(r"[ \u00a0\u202f']", "", m.group(1))
     marks = re.findall(r"[.,]", n)
     if len(set(marks)) == 2:
@@ -155,8 +158,17 @@ def percent(text, where, below=100):
     return n
 
 
+def timed(text, where, per="month", wrong=OTHER_TIME):
+    """A number for one month (or one hour). "1200 a year" is refused, never read as 1200 a month."""
+    if re.search(wrong, str(text), re.I):
+        raise InputError(f'{where}: "{clean(text, 40)}" is not for one {per}. Write the number for one {per}')
+    return number(text, where)
+
+
 def minutes_of(text, where):
-    m = re.fullmatch(r"(.*\d)\s*(?:h|hr|hrs|hour|hours)\.?", str(text).strip(), re.I)
+    if re.search(OTHER_TIME, str(text), re.I):
+        raise InputError(f'{where}: "{clean(text, 40)}" is not in minutes. Write the minutes of work, or hours such as 1.5 h')
+    m = re.fullmatch(r"(.*\d)\s*(?:h|hrs?|hours?|std|stunden?|heures?|horas?|or[ae]|uur|uren)\b\.?[^\d]*", str(text).strip(), re.I)
     n = number(m.group(1) if m else text, where)
     return n * 60 if m and n is not None else n
 
@@ -227,7 +239,8 @@ def put_setting(shop, seen, key, value, where):
     elif key == "keep":
         shop.keep = read_keep(value, where, shop)
     else:
-        setattr(shop, key, number(value, f"{where}, {SAY.get(key, key.replace('_', ' '))}"))
+        what = f"{where}, {SAY.get(key, key.replace('_', ' '))}"
+        setattr(shop, key, timed(value, what, "hour", OTHER_TIME + r"|\bmonth") if key == "wage" else timed(value, what))
 
 
 def put_field(item, key, value, where, shop):
@@ -242,7 +255,7 @@ def put_field(item, key, value, where, shop):
     elif key == "minutes":
         item[key] = minutes_of(value, f"{where}, minutes")
     else:
-        item[key] = number(value, f"{where}, {key if isinstance(key, str) else 'sold ' + key[1]}")
+        item[key] = (timed if key == "sold" or not isinstance(key, str) else number)(value, f"{where}, {key if isinstance(key, str) else 'sold ' + key[1]}")
 
 
 def parse(texts):

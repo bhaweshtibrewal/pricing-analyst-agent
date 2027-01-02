@@ -99,3 +99,11 @@ def test_a_misspelled_key_is_named_and_a_number_must_be_a_number():
 
 def test_a_file_with_a_byte_order_mark_is_read():
     assert cli(json.dumps(CFG).encode("utf-8-sig"))[0] == 0
+
+
+def test_a_small_cost_and_a_part_of_a_unit_are_not_shown_as_zero():
+    cfg = {"cost_per_unit": {"measured": 0.000004, "planning": 0.005, "worst_case": 0.00125}, "usage_per_account": {"low": 0.5, "base": 800, "high": 1000000},
+           "plans": [{"name": "S", "price": 19, "included_units": 2.5, "overage_price": 0.00002}], "fee": {"percent": 4, "fixed": 0.4}}
+    out = ps.render(cfg)
+    for words in ("measured 0.000004 ", "planning 0.0050 ", "worst_case 0.00125 ", "2.5 units included, overage 0.00002 per unit", "usage low 0.5, base 800, high 1000000;"):
+        assert words in out, (words, out)

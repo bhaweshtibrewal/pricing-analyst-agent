@@ -2,6 +2,13 @@
 
 All notable changes to Pricing analyst are listed here. Versions follow semantic versioning.
 
+## v0.7.3
+
+- `price_check.py` reads "1.5 hours each" as 90 minutes. Before, it was 1.5 minutes. The same holds for hours in German, French, Spanish, Italian and Dutch, such as "2 Stunden". Days are refused with one sentence.
+- `price_check.py` refuses a number for another time, such as a fixed cost of "1200 a year" or sales of "15 per week". Before, it counted as a month.
+- `price_check.py` refuses "30 cents" and "20p" and says how to write it. Before, a fee of 30 cents was read as 30.00.
+- `price_scenarios.py` shows a cost under 0.0001 and part of a unit as they are. Before, the table said 0.0000 and 0. The sums were right.
+
 ## v0.7.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

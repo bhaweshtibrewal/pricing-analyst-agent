@@ -81,6 +81,16 @@ def warnings(cfg):
     return out
 
 
+def rate(x):
+    """A cost or price of one unit: four decimals, more when four would change it."""
+    return f"{x:.4f}" if float(f"{x:.4f}") == x else f"{x:.12f}".rstrip("0")
+
+
+def count(x):
+    """Units: whole, or with the decimals they have."""
+    return f"{x:.0f}" if x == int(x) else f"{x:.6f}".rstrip("0")
+
+
 def revenue(plan, units):
     return plan["price"] + max(0.0, units - plan["included_units"]) * plan["overage_price"]
 
@@ -105,13 +115,13 @@ def render(cfg):
     costs, usage, plans, fee, packs = validate(cfg)
     lines = []
     for plan in plans:
-        lines.append(f"Scenario: {plan['name']} at {plan['price']:.2f}, {plan['included_units']:.0f} units included, "
-                     f"overage {plan['overage_price']:.4f} per unit. Per account per month.")
-        lines.append("Assumptions: usage " + ", ".join(f"{u} {usage[u]:.0f}" for u in USAGE)
+        lines.append(f"Scenario: {plan['name']} at {plan['price']:.2f}, {count(plan['included_units'])} units included, "
+                     f"overage {rate(plan['overage_price'])} per unit. Per account per month.")
+        lines.append("Assumptions: usage " + ", ".join(f"{u} {count(usage[u])}" for u in USAGE)
                      + f"; fee {fee['percent']:g}% plus {fee['fixed']:.2f}.")
         lines.append(f"{'cost level':<12}" + "".join(f"{u + ' usage (rev / cost / margin)':>36}" for u in USAGE))
         for c, cells in scenario_rows(plan, costs, usage, fee):
-            label = f"{c} {costs[c]:.4f}"
+            label = f"{c} {rate(costs[c])}"
             lines.append(f"{label:<12}" + "".join(f"{f'{r:.2f} / {k:.2f} / {m:.2f}':>36}" for r, k, m in cells))
         lines.append("")
     if packs:
